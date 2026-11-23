@@ -362,6 +362,7 @@
   },
   "filters": {
     "max_min_years": 2,
+    "years_above_profile": 2,
     "experience_context_chars": 60
   },
   "output": {

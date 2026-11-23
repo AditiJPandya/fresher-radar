@@ -137,6 +137,86 @@ def test_invalid_json_is_a_config_error(tmp_path):
         load_config(bad)
 
 
+# --- filters.years_above_profile: the experience limit follows the profile -------------------------------
+
+PROFILE = "name: T\nexperience_years: {years}\ntarget_roles: [Analyst]\nskills:\n  sql: 3\n"
+
+
+def limit_for(monkeypatch, tmp_path, profile_years: float | None, **filters) -> int:
+    """filters.max_min_years after load_config, with a profile of that experience in the data folder (or none)."""
+    monkeypatch.setenv("JSEARCH_DATA_DIR", str(tmp_path))
+    raw = copy.deepcopy(REAL)
+    raw["filters"].pop("years_above_profile", None)
+    raw["filters"].update(filters)
+    path = tmp_path / "config.json"
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    if profile_years is not None:
+        (tmp_path / raw["ranking"]["profile"]).write_text(PROFILE.format(years=profile_years), encoding="utf-8")
+    return load_config(path)["filters"]["max_min_years"]
+
+
+def test_limit_is_profile_experience_plus_margin(monkeypatch, tmp_path):
+    assert limit_for(monkeypatch, tmp_path, 10, max_min_years=2, years_above_profile=2) == 12
+
+
+def test_a_fresher_profile_keeps_the_old_limit_of_two(monkeypatch, tmp_path):
+    assert limit_for(monkeypatch, tmp_path, 0, max_min_years=2, years_above_profile=2) == 2
+
+
+def test_fractional_experience_counts_whole_years(monkeypatch, tmp_path):
+    assert limit_for(monkeypatch, tmp_path, 1.5, max_min_years=9, years_above_profile=2) == 3
+
+
+def test_zero_margin_is_exactly_the_profile_experience(monkeypatch, tmp_path):
+    assert limit_for(monkeypatch, tmp_path, 34, max_min_years=2, years_above_profile=0) == 34
+
+
+def test_no_profile_falls_back_to_max_min_years(monkeypatch, tmp_path):
+    assert limit_for(monkeypatch, tmp_path, None, max_min_years=7, years_above_profile=2) == 7
+
+
+def test_unset_margin_ignores_the_profile(monkeypatch, tmp_path):
+    assert limit_for(monkeypatch, tmp_path, 10, max_min_years=3) == 3
+
+
+def test_filters_use_the_profile_based_limit(monkeypatch, tmp_path):
+    from jsearch.filters import keep
+    monkeypatch.setenv("JSEARCH_DATA_DIR", str(tmp_path))
+    raw = copy.deepcopy(REAL)
+    raw["filters"].update(max_min_years=2, years_above_profile=2)
+    path = tmp_path / "config.json"
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    (tmp_path / raw["ranking"]["profile"]).write_text(PROFILE.format(years=10), encoding="utf-8")
+    cfg = load_config(path)
+    assert keep({"title": "Data Engineer", "min_years": 12}, cfg)        # exactly at the limit
+    assert not keep({"title": "Data Engineer", "min_years": 13}, cfg)    # one above it
+
+
+def test_broken_profile_is_a_config_error_when_the_margin_is_set(monkeypatch, tmp_path):
+    monkeypatch.setenv("JSEARCH_DATA_DIR", str(tmp_path))
+    raw = copy.deepcopy(REAL)
+    raw["filters"]["years_above_profile"] = 2
+    path = tmp_path / "config.json"
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    (tmp_path / raw["ranking"]["profile"]).write_text("skills: [", encoding="utf-8")
+    with pytest.raises(ConfigError, match="years_above_profile needs a readable profile"):
+        load_config(path)
+
+
+def test_broken_profile_is_ignored_here_when_the_margin_is_unset(monkeypatch, tmp_path):
+    monkeypatch.setenv("JSEARCH_DATA_DIR", str(tmp_path))
+    raw = copy.deepcopy(REAL)
+    raw["filters"].pop("years_above_profile", None)
+    path = tmp_path / "config.json"
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    (tmp_path / raw["ranking"]["profile"]).write_text("skills: [", encoding="utf-8")
+    assert load_config(path)["filters"]["max_min_years"] == raw["filters"]["max_min_years"]  # run() reports it later
+
+
+def test_negative_margin_is_reported():
+    assert "filters.years_above_profile" in problems(broken(lambda c: c["filters"].update(years_above_profile=-1)))
+
+
 # --- .env -------------------------------------------------------------------------------------------------
 
 def test_env_defaults_and_overrides(monkeypatch, tmp_path):

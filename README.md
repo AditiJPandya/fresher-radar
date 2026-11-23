@@ -137,6 +137,12 @@ within `filters.experience_context_chars` characters (so "founded 25 years ago" 
 `titles.needs_entry_signal` (plain "Solution Architect") with no stated experience pass only with an
 `entry_signal` word (associate, junior, graduate, new grad, campus, SDE-1, a trailing "I", ...).
 
+**Your experience sets the limit.** Jobs asking for more than `filters.max_min_years` are rejected. With
+`filters.years_above_profile` set (2 in the shipped config), the limit is instead the `experience_years` in your
+`profile.yaml` (whole years) plus that many, so a fresher with 0 gets 2 and someone with 5 gets 7, without editing
+the config. `max_min_years` is still the limit when there is no profile or `years_above_profile` is removed.
+`--explain` shows the limit in use ("asks for 8+ years (limit 7)").
+
 **Generic titles** ("Software Engineer", "SDE", "Full Stack", "Data Scientist", "New Grad") are in
 `titles.want_if_entry`: they pass only with one of those entry words or stated experience within
 `filters.max_min_years`, so a plain "Software Engineer" at a big company doesn't get in on its title alone. A title

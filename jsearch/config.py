@@ -8,6 +8,8 @@ from typing import Annotated, Literal
 from dotenv import load_dotenv
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
+from jsearch.profile import ProfileError, load_profile
+
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = ROOT / "config.json"
 OFF = {"0", "false", "no", "off"}
@@ -110,6 +112,9 @@ class Titles(Strict):
 
 class Filters(Strict):
     max_min_years: int = Field(ge=0)
+    # When set and a profile exists, the limit becomes the profile's experience_years (whole years) plus this many,
+    # so each profile gets its own limit; max_min_years stays the limit when there is no profile (or this is unset).
+    years_above_profile: int | None = Field(default=None, ge=0)
     experience_context_chars: int = Field(gt=0)
 
 
@@ -260,6 +265,13 @@ def load_config(path: Path = CONFIG_PATH) -> dict:
     cfg["paths"]["partial"] = env["data_dir"] / "partial"  # progress of an unfinished run (--resume)
     cfg["paths"]["daily"] = env["data_dir"] / cfg["output"]["daily_dir"]
     cfg["paths"]["profile"] = env["data_dir"] / cfg["ranking"]["profile"]  # whose fit jobs are ranked by
+    if cfg["filters"].get("years_above_profile") is not None:
+        try:
+            profile = load_profile(cfg["paths"]["profile"])
+        except ProfileError as e:  # fail now, before any scraping
+            raise ConfigError(f"filters.years_above_profile needs a readable profile: {e}") from None
+        if profile is not None:
+            cfg["filters"]["max_min_years"] = int(profile.experience_years) + cfg["filters"]["years_above_profile"]
     t = cfg["titles"]
     cfg["rx"] = {
         "want": any_of(t["want"]),
