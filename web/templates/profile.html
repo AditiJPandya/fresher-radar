@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% set nav = 'profile' %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <div>
+    <p class="eyebrow">Set up in a minute</p>
+    <h1>My profile</h1>
+    <p class="hero-sub">Tell the dashboard who you are. Jobs are ranked against this, and anything asking for far more experience is hidden.</p>
+  </div>
+</section>
+
+{% if errors %}
+<div class="errors" role="alert"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>
+{% endif %}
+{% if notice %}<p class="notice" role="status">{{ notice }}</p>{% endif %}
+
+<form method="post" action="/profile" enctype="multipart/form-data" class="profile">
+  <fieldset>
+    <legend><span class="step">1</span> Your resume <span class="optional">optional</span></legend>
+    <p class="muted">A PDF or Word file. It is read here to find your skills and is not stored. Phone numbers and addresses are never kept.</p>
+    <div class="upload">
+      <input type="file" name="resume" accept=".pdf,.docx" aria-label="Resume file">
+      <button type="submit" formaction="/profile/resume" class="btn secondary">Find my skills</button>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend><span class="step">2</span> About you</legend>
+    <div class="grid2">
+      <label>Name
+        <input type="text" name="name" value="{{ form.name }}" maxlength="80" required autocomplete="name">
+      </label>
+      <label>Years of experience <span class="muted">(0 for a fresher)</span>
+        <input type="number" name="experience_years" value="{{ form.experience_years }}" min="0" max="60" step="0.5" required>
+      </label>
+    </div>
+    <label>Roles you want <span class="muted">(one per line)</span>
+      <textarea name="roles" rows="4" placeholder="Data Analyst&#10;Business Analyst" required>{{ form.roles }}</textarea>
+    </label>
+    <label>Cities <span class="muted">(comma separated; add "Remote" for remote jobs; empty means anywhere)</span>
+      <input type="text" name="cities" value="{{ form.cities }}" placeholder="Mumbai, Pune, Remote">
+    </label>
+    <label class="check"><input type="checkbox" name="include_internships" {{ 'checked' if form.include_internships }}> Include internships</label>
+  </fieldset>
+
+  <fieldset>
+    <legend><span class="step">3</span> Your skills</legend>
+    <p class="muted">One per line as <code>skill: weight</code>. Weight 3 is a core strength, 2 solid, 1 familiar. Jobs that mention these rank higher.</p>
+    <textarea name="skills" rows="10" class="mono" placeholder="sql: 3&#10;python: 2&#10;excel: 2">{{ form.skills }}</textarea>
+  </fieldset>
+
+  <div class="form-actions">
+    <button type="submit" class="btn big">Save and see my jobs</button>
+  </div>
+</form>
+{% endblock %}

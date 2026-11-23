@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% set nav = 'jobs' %}
+{% block title %}{{ job.title }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ back }}">← Back to jobs</a></p>
+
+{% set labels = {'interested': '☆ Interested', 'applied': '✓ Applied', 'rejected': '✕ Not for me'} %}
+<article class="job detail {{ 'is-' ~ job.status }}">
+  <div class="ring big {{ 'hi' if job.fit >= 70 else 'mid' if job.fit >= 50 else 'lo' }}" style="--p: {{ job.fit }}" title="Fit {{ job.fit }} out of 100">
+    <span>{{ job.fit }}</span>
+  </div>
+  <div class="job-main">
+    <h1 class="job-title">
+      {% if job.url %}<a href="{{ job.url }}" target="_blank" rel="noopener noreferrer">{{ job.title }}</a>{% else %}{{ job.title }}{% endif %}
+      {% if job.internship %}<span class="tag intern">internship</span>{% endif %}
+    </h1>
+    <p class="company">{{ job.company }} <span class="dot">·</span> <span class="src">{{ job.site }}</span></p>
+    <div class="meta">
+      {% if job.location %}<span class="chip"><span aria-hidden="true">📍</span> {{ job.location }}</span>{% endif %}
+      <span class="chip"><span aria-hidden="true">🎓</span> {{ (job.years ~ ' years') if job.years else 'No experience stated' }}</span>
+      {% if job.posted %}<span class="chip"><span aria-hidden="true">🗓</span> {{ job.posted }}</span>{% endif %}
+    </div>
+    {% if job.url %}<a class="btn" href="{{ job.url }}" target="_blank" rel="noopener noreferrer">Open the posting ↗</a>{% endif %}
+  </div>
+  <form method="post" action="/status" class="actions">
+    <input type="hidden" name="key" value="{{ job.key }}">
+    <input type="hidden" name="next" value="{{ here }}">
+    {% for s in statuses if s != 'new' %}
+      <button type="submit" name="status" value="{{ 'new' if job.status == s else s }}"
+              class="act {{ s }} {{ 'on' if job.status == s }}" aria-pressed="{{ 'true' if job.status == s else 'false' }}"
+              title="{{ 'Click again to clear' if job.status == s else 'Mark as ' ~ s }}">{{ labels.get(s, s) }}</button>
+    {% endfor %}
+  </form>
+</article>
+
+<section class="gap-grid">
+  <div class="panel">
+    <h2>Skills you have <span class="count">{{ gap.have|length }}</span></h2>
+    {% if gap.have %}
+      <div class="why">{% for s in gap.have %}<span class="skill have">✓ {{ s }}</span>{% endfor %}</div>
+      <p class="muted">These are in your profile and this posting mentions them. They are what raises the fit score.</p>
+    {% else %}
+      <p class="muted">None of the skills in your profile are mentioned in this posting.</p>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <h2>Asked for, not in your profile <span class="count">{{ gap.missing|length }}</span></h2>
+    {% if gap.missing %}
+      <div class="missing-list">
+        {% for m in gap.missing %}
+        <form method="post" action="/profile/skills" class="missing-row">
+          <input type="hidden" name="skill" value="{{ m.skill }}">
+          <input type="hidden" name="next" value="{{ here }}">
+          <span class="skill miss">{{ m.skill }}</span>
+          <span class="muted">{{ 'in the title' if m.in_title else ('mentioned ' ~ m.count ~ (' time' if m.count == 1 else ' times')) }}</span>
+          <button type="submit" class="btn secondary small" title="Adds it to your profile as a familiar skill (weight 1)">I have this</button>
+        </form>
+        {% endfor %}
+      </div>
+      <p class="muted">Most important first. If you have a skill, add it; if not, it is a good thing to learn. Adding one puts it in your profile as familiar (weight 1); raise it on your profile page.</p>
+    {% else %}
+      <p class="muted">Nothing this posting asks for is missing from your profile.</p>
+    {% endif %}
+  </div>
+</section>
+
+{% if description %}
+<section class="panel desc-panel">
+  <h2>From the posting</h2>
+  <p class="desc">{{ description }}</p>
+</section>
+{% endif %}
+{% endblock %}

@@ -260,6 +260,40 @@ on. It runs on battery too. A full run takes about 75 minutes (mostly Naukri), t
 
 Output from before logging starts (e.g. a config error) goes to `data\logs\scheduler.log`.
 
+## Web dashboard
+
+A browser view of the same jobs, with the profile edited in a form instead of YAML.
+
+```
+.\.venv\Scripts\pip install -r requirements-web.txt
+.\.venv\Scripts\python.exe -m web --demo        # sample jobs and a made-up profile in data\demo, http://127.0.0.1:8000
+.\.venv\Scripts\python.exe -m web               # your own scraped jobs (data\jobs_raw.pkl) and profile
+```
+
+- **My profile:** upload a resume (PDF or Word) to find your skills, then review them, enter your years of experience,
+  the roles and cities you want, and save. The resume is read in memory and never stored; only the confirmed skills
+  are kept (in `profile.yaml`, cities in `preferences.json`).
+- **Jobs:** ranked by the same fit score as the CLI. Jobs asking for more experience than you have (your
+  `experience_years` + `filters.years_above_profile`) are hidden, and so are senior titles until you have
+  `senior_from_years` (8) of experience. Search, minimum fit, source, status and "only my roles" filters; mark a
+  job interested, applied or rejected (kept in `web.db`).
+- **Skill gap:** each job card says how many skills the posting asks for that your profile lacks ("3 skills to
+  learn"). Click it for the job page: the skills you have that the posting mentions, the ones it asks for that you
+  don't (most mentioned first, and "in the title" first of all), and an "I have this" button that adds a skill to
+  your profile as familiar (weight 1). Skills are recognised from `web/skills.json`, under any of their spellings.
+- **Download CSV:** the current view, with its status. Cells that look like spreadsheet formulas are defused.
+- **Light and dark mode:** the button at the top right switches theme and remembers your choice in this browser.
+  Until you choose, it follows your system setting.
+- `web/settings.json` holds the dashboard's own numbers, `web/skills.json` the skills it can recognise in a resume.
+- **Separate profile per visitor:** `--demo` (and `--multi-user`) give every browser a random, unguessable cookie
+  and its own folder `<data dir>\visitors\<id>\` for its profile, preferences and statuses, so visitors never see
+  each other's. The scraped jobs are shared and read-only. In the demo a new visitor starts from the sample
+  profile and gets their own copy only when they save. Folders unused for `visitor_ttl_days` (7) are deleted, and
+  the least recently used beyond `max_visitors` (500). Behind HTTPS add `--secure-cookies`.
+- It serves only this computer by default (`--host`), and there is no login: a visitor is a browser cookie, so
+  clearing cookies loses the profile. Without `--multi-user`, one data folder is one person; don't expose that
+  mode to the internet.
+
 ## Stopping and resuming
 
 A run saves each finished search or board to `<data dir>/partial/` as it goes. If it is interrupted (Ctrl+C, a

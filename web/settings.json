@@ -1,0 +1,11 @@
+{
+  "max_age_days": 30,
+  "senior_from_years": 8,
+  "skill_cap": 30,
+  "max_resume_mb": 5,
+  "page_size": 100,
+  "default_skill_weight": 2,
+  "description_chars": 1500,
+  "visitor_ttl_days": 7,
+  "max_visitors": 500
+}

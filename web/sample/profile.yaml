@@ -1,0 +1,22 @@
+# Sample profile for the demo (a made-up person). Edit it in the dashboard under "My profile".
+name: Demo Student
+experience_years: 0
+summary: Final-year student looking for an entry-level analytics role. Made-up data for the demo.
+target_roles:
+  - Data Analyst
+  - Business Analyst
+  - Product Analyst
+skills:
+  sql: 3
+  excel: 3
+  python: 2
+  power bi: 2
+  data analysis: 2
+  data visualization: 2
+  reporting: 1
+  communication: 1
+aliases:
+  power bi: [powerbi, dax]
+  data visualization: [data visualisation, dashboards, dashboard]
+  excel: [ms excel, microsoft excel, advanced excel, vlookup, pivot tables]
+resumes: []

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% set nav = 'jobs' %}
+{% block title %}Jobs{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">Your job radar</p>
+    <h1>Jobs for {{ profile.name }}</h1>
+    <p class="hero-sub">
+      {{ '%g' % profile.experience_years }} years of experience, so jobs asking for more than {{ limit }} years are hidden.
+      {% if total %}Showing {{ rows|length }} of {{ matching }} matching ({{ total }} in all).{% endif %}
+    </p>
+  </div>
+  <a class="btn light" href="/profile">Edit profile</a>
+</section>
+
+<section class="stats" aria-label="Summary">
+  <div class="stat"><span class="stat-num">{{ stats.jobs }}</span><span class="stat-label">jobs match you</span></div>
+  <div class="stat"><span class="stat-num">{{ stats.best }}</span><span class="stat-label">best fit</span></div>
+  <div class="stat"><span class="stat-num">{{ stats.interested }}</span><span class="stat-label">interested</span></div>
+  <div class="stat"><span class="stat-num">{{ stats.applied }}</span><span class="stat-label">applied</span></div>
+</section>
+
+<form method="get" action="/" class="filters">
+  <label class="grow">Search
+    <input type="search" name="q" value="{{ q }}" placeholder="title, company or city">
+  </label>
+  <label class="narrow">Minimum fit
+    <input type="number" name="min_fit" min="0" max="100" value="{{ min_fit or '' }}" placeholder="0">
+  </label>
+  <label>Source
+    <select name="source">
+      <option value="">All sources</option>
+      {% for s in sources %}<option value="{{ s }}" {{ 'selected' if s == source }}>{{ s }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Status
+    <select name="status">
+      <option value="">All</option>
+      <option value="open" {{ 'selected' if status == 'open' }}>Not applied or rejected</option>
+      {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == status }}>{{ s }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="check"><input type="checkbox" name="only_roles" {{ 'checked' if only_roles }}> Only my roles</label>
+  <div class="filter-actions">
+    <button type="submit" class="btn">Apply</button>
+    <a class="reset" href="/">Reset</a>
+  </div>
+</form>
+
+{% if rows %}
+{% set labels = {'interested': '☆ Interested', 'applied': '✓ Applied', 'rejected': '✕ Not for me'} %}
+<div class="jobs">
+  {% for r in rows %}
+  <article class="job {{ 'is-' ~ r.status }}">
+    <div class="ring {{ 'hi' if r.fit >= 70 else 'mid' if r.fit >= 50 else 'lo' }}" style="--p: {{ r.fit }}" title="Fit {{ r.fit }} out of 100">
+      <span>{{ r.fit }}</span>
+    </div>
+    <div class="job-main">
+      <h2 class="job-title">
+        {% if r.url %}<a href="{{ r.url }}" target="_blank" rel="noopener noreferrer">{{ r.title }}</a>{% else %}{{ r.title }}{% endif %}
+        {% if r.internship %}<span class="tag intern">internship</span>{% endif %}
+      </h2>
+      <p class="company">{{ r.company }} <span class="dot">·</span> <span class="src">{{ r.site }}</span></p>
+      <div class="meta">
+        {% if r.location %}<span class="chip"><span aria-hidden="true">📍</span> {{ r.location }}</span>{% endif %}
+        <span class="chip"><span aria-hidden="true">🎓</span> {{ (r.years ~ ' years') if r.years else 'No experience stated' }}</span>
+        {% if r.posted %}<span class="chip"><span aria-hidden="true">🗓</span> {{ r.posted }}</span>{% endif %}
+        <a class="gap-link {{ 'has-gap' if r.gap }}" href="/job/{{ r.key|urlencode }}?back={{ ('/?' ~ query if query else '/')|urlencode }}">
+          {% if r.gap %}{{ r.gap }} skill{{ '' if r.gap == 1 else 's' }} to learn{% else %}Skill match{% endif %} →</a>
+      </div>
+      {% if r.skills or r.role %}
+      <div class="why" aria-label="Why it fits">
+        {% for s in r.skills %}<span class="skill">{{ s }}</span>{% endfor %}
+        {% if r.role %}<span class="skill role">role: {{ r.role }}</span>{% endif %}
+      </div>
+      {% else %}
+      <div class="why"><span class="muted">No profile skills mentioned in this posting.</span></div>
+      {% endif %}
+    </div>
+    <form method="post" action="/status" class="actions">
+      <input type="hidden" name="key" value="{{ r.key }}">
+      <input type="hidden" name="next" value="{{ '/?' ~ query if query else '/' }}">
+      {% for s in statuses if s != 'new' %}
+        <button type="submit" name="status" value="{{ 'new' if r.status == s else s }}"
+                class="act {{ s }} {{ 'on' if r.status == s }}" aria-pressed="{{ 'true' if r.status == s else 'false' }}"
+                title="{{ 'Click again to clear' if r.status == s else 'Mark as ' ~ s }}">{{ labels.get(s, s) }}</button>
+      {% endfor %}
+    </form>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+  <div class="empty-icon" aria-hidden="true">🔎</div>
+  <p>{{ empty }}</p>
+  {% if q or min_fit or source or status or only_roles %}<a class="btn" href="/">Clear filters</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}
