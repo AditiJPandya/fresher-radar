@@ -1,0 +1,14 @@
+# Free hosting of the demo dashboard on Render (render.com): New > Blueprint > pick this repository.
+# Demo mode only: sample jobs, one private profile per visitor, nothing scraped, no keys needed.
+services:
+  - type: web
+    name: fresher-radar
+    runtime: python
+    plan: free
+    # pandas 2.2.3 is the version the dashboard is tested with
+    buildCommand: pip install -r requirements-web.txt && pip install pandas==2.2.3
+    startCommand: python -m web --demo --host 0.0.0.0 --port $PORT --secure-cookies
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
