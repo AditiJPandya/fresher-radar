@@ -37,6 +37,7 @@ class Settings(BaseModel):
     strong_fit: int = Field(default=60, ge=1, le=100)      # insights: a job at or above this fit is a strong match
     insight_skills: int = Field(default=12, gt=0)          # insights: how many skills the demand chart lists
     insight_cities: dict[str, list[str]] = {}              # insights: city shown -> spellings in a job's location
+    upskill_skills: int = Field(default=8, gt=0)           # upskill: how many skills the learning plan lists
 
 
 class Preferences(BaseModel):

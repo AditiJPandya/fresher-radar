@@ -29,7 +29,7 @@ from pydantic import ValidationError
 from pypdf.errors import PyPdfError
 
 from jsearch.profile import RESUME_TYPES, Profile, ProfileError, load_profile, resume_text
-from web import insights, service, storage
+from web import insights, service, storage, upskill
 
 logger = logging.getLogger("jsearch.web")
 WEB_DIR = service.WEB_DIR
@@ -93,6 +93,7 @@ def create_app(cfg: dict, data_dir: Path, raw_path: Path, demo: bool = False, mu
     own starts from (read-only; their own copy is made only when they save)."""
     settings = service.load_settings()
     vocab = service.load_skill_vocab()
+    guides = upskill.load_guides()
     status_choices: list[str] = cfg["output"]["status_choices"]
     single = Paths(cfg["paths"]["profile"], data_dir / "preferences.json", data_dir / "web.db")
     visitors_root = data_dir / "visitors"
@@ -226,6 +227,27 @@ def create_app(cfg: dict, data_dir: Path, raw_path: Path, demo: bool = False, mu
                       demand=top, owned=sum(d["have"] for d in top), cities=cities, learn=learn,
                       city_choices=list(settings.insight_cities), city=city, q=q, here=here,
                       strong_fit=settings.strong_fit)
+
+    @app.get("/upskill")
+    def upskill_page(request: Request, q: str = "", skill: str = "") -> Response:
+        """A learning plan from the skills the jobs ask for and the profile lacks. `skill` puts one first."""
+        try:
+            profile = profile_of(request.state.paths)
+        except ProfileError:
+            profile = None
+        if profile is None:
+            return RedirectResponse("/profile", status_code=303)
+        raw = load_raw(raw_path, pd.Timestamp.now())
+        prefs = storage.load_prefs(request.state.paths.prefs)
+        jobs = (service.build_jobs(raw, profile, prefs, cfg, settings, pd.Timestamp.now())
+                if raw is not None else pd.DataFrame())
+        if q.strip() and len(jobs):
+            jobs = jobs[jobs["title"].fillna("").str.lower().str.contains(q.strip().lower(), regex=False)]
+        steps = (upskill.plan(jobs, insights.skill_matrix(jobs, vocab), profile, cfg, vocab, guides,
+                              settings.strong_fit, settings.upskill_skills, focus=skill)
+                 if len(jobs) else [])
+        here = "/upskill" + ("?" + urlencode({"q": q}) if q else "")
+        return render(request, "upskill.html", plan=steps, q=q, here=here)
 
     @app.get("/job/{key}")
     def job_page(request: Request, key: str, back: str = "/") -> Response:

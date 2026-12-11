@@ -284,6 +284,10 @@ A browser view of the same jobs, with the profile edited in a form instead of YA
 - **Insights:** the most requested skills across the jobs for your experience level (and which of them you have),
   how demand differs by city, and "learn next": how many more jobs would become a strong match (`strong_fit`, 60)
   if you added a skill, worked out by re-scoring with the same ranking. Filter by city or words in the title.
+- **Upskill:** a learning plan from the skills the jobs ask for that you don't have, most useful first. Each has
+  steps to learn it, a project to prove it, free resources and the resume line to add once you've done the work.
+  The guides are in `web/learning.json`; a skill without one gets general advice. Job pages link each missing
+  skill to its plan.
 - **Download CSV:** the current view, with its status. Cells that look like spreadsheet formulas are defused.
 - **Light and dark mode:** the button at the top right switches theme and remembers your choice in this browser.
   Until you choose, it follows your system setting.

@@ -1,0 +1,156 @@
+{
+  "sql": {
+    "time": "3-4 weeks",
+    "steps": ["Learn SELECT, WHERE, GROUP BY and ORDER BY", "Practise joins, subqueries and CASE", "Learn window functions (RANK, running totals)"],
+    "project": "Load a public sales dataset into PostgreSQL and answer 10 business questions with queries.",
+    "resume": "Wrote SQL queries with joins and window functions to answer business questions on a <size>-row sales dataset.",
+    "links": [["SQLBolt interactive lessons", "https://sqlbolt.com/"], ["PostgreSQL tutorial", "https://www.postgresql.org/docs/current/tutorial.html"]]
+  },
+  "python": {
+    "time": "4-6 weeks",
+    "steps": ["Learn variables, loops, functions and lists/dictionaries", "Read and write CSV files, handle errors", "Use pandas to clean and summarise a dataset"],
+    "project": "Write a script that cleans a messy CSV and produces a summary report.",
+    "resume": "Automated data cleaning and reporting in Python, replacing a manual spreadsheet process.",
+    "links": [["Official Python tutorial", "https://docs.python.org/3/tutorial/"], ["Kaggle: Python", "https://www.kaggle.com/learn/python"]]
+  },
+  "excel": {
+    "time": "1-2 weeks",
+    "steps": ["Learn XLOOKUP, SUMIFS and COUNTIFS", "Build pivot tables and pivot charts", "Clean data with Power Query"],
+    "project": "Build a one-page monthly sales report with pivot tables and slicers.",
+    "resume": "Built an Excel report with pivot tables and Power Query to track monthly sales.",
+    "links": [["Excel help and training", "https://support.microsoft.com/excel"]]
+  },
+  "power bi": {
+    "time": "2-3 weeks",
+    "steps": ["Import and clean data with Power Query", "Model tables and write basic DAX measures", "Design a dashboard with filters and drill-down"],
+    "project": "Build a sales dashboard with 5 KPIs and a date filter, and publish screenshots to GitHub.",
+    "resume": "Built an interactive Power BI dashboard tracking <number> KPIs with DAX measures and date filtering.",
+    "links": [["Microsoft Learn: Power BI", "https://learn.microsoft.com/power-bi/"]]
+  },
+  "tableau": {
+    "time": "2-3 weeks",
+    "steps": ["Connect data and build bar, line and map charts", "Use calculated fields and filters", "Combine charts into a dashboard"],
+    "project": "Publish a dashboard on Tableau Public about a topic you care about.",
+    "resume": "Published an interactive Tableau dashboard analysing <topic>.",
+    "links": [["Tableau get-started tutorial", "https://help.tableau.com/current/guides/get-started-tutorial/en-us/get-started-tutorial-home.htm"]]
+  },
+  "statistics": {
+    "time": "3-4 weeks",
+    "steps": ["Understand mean, median, spread and distributions", "Learn sampling and confidence intervals", "Run and interpret a hypothesis test"],
+    "project": "Test whether two groups in a public dataset really differ, and explain the result in plain words.",
+    "resume": "Applied hypothesis testing to compare customer groups and explained the findings to non-technical readers.",
+    "links": [["Khan Academy: statistics", "https://www.khanacademy.org/math/statistics-probability"]]
+  },
+  "machine learning": {
+    "time": "6-8 weeks",
+    "steps": ["Learn train/test splits and common metrics", "Build regression and classification models with scikit-learn", "Compare models and avoid overfitting"],
+    "project": "Predict customer churn on a public dataset and explain which factors matter most.",
+    "resume": "Built a churn prediction model with scikit-learn, reaching <score> on held-out data.",
+    "links": [["Kaggle: Intro to machine learning", "https://www.kaggle.com/learn/intro-to-machine-learning"], ["scikit-learn user guide", "https://scikit-learn.org/stable/user_guide.html"]]
+  },
+  "pandas": {
+    "time": "1-2 weeks",
+    "steps": ["Load, filter and sort DataFrames", "Group, aggregate and merge", "Handle missing values and dates"],
+    "project": "Analyse a public dataset in a notebook and write down three findings.",
+    "resume": "Analysed a <size>-row dataset with pandas and presented three actionable findings.",
+    "links": [["pandas getting started", "https://pandas.pydata.org/docs/getting_started/index.html"], ["Kaggle: Pandas", "https://www.kaggle.com/learn/pandas"]]
+  },
+  "data visualization": {
+    "time": "1-2 weeks",
+    "steps": ["Learn which chart suits which question", "Practise clear titles, labels and colour", "Turn one analysis into a short visual story"],
+    "project": "Redesign a cluttered chart and explain each change.",
+    "resume": "Designed charts and dashboards that made trends clear to non-technical stakeholders.",
+    "links": [["Kaggle: Data visualization", "https://www.kaggle.com/learn/data-visualization"]]
+  },
+  "data modeling": {
+    "time": "2 weeks",
+    "steps": ["Learn keys and relationships between tables", "Understand normalisation", "Design a star schema (facts and dimensions)"],
+    "project": "Design a star schema for an online shop and build it in PostgreSQL.",
+    "resume": "Designed a star-schema data model for sales reporting in PostgreSQL.",
+    "links": [["PostgreSQL tutorial", "https://www.postgresql.org/docs/current/tutorial.html"]]
+  },
+  "a/b testing": {
+    "time": "1-2 weeks",
+    "steps": ["Learn hypotheses, control groups and significance", "Work out the sample size you need", "Analyse a test and decide what to do"],
+    "project": "Analyse a public A/B test dataset and write a one-page recommendation.",
+    "resume": "Analysed an A/B test and recommended a decision based on statistical significance.",
+    "links": [["Khan Academy: statistics", "https://www.khanacademy.org/math/statistics-probability"]]
+  },
+  "etl": {
+    "time": "2-3 weeks",
+    "steps": ["Understand extract, transform and load", "Pull data from an API or file with Python", "Load it into a database and schedule the script"],
+    "project": "Build a daily pipeline that fetches data from a public API into a database.",
+    "resume": "Built a scheduled ETL pipeline loading API data into a database every day.",
+    "links": [["Official Python tutorial", "https://docs.python.org/3/tutorial/"]]
+  },
+  "git": {
+    "time": "3-5 days",
+    "steps": ["Learn commit, push and pull", "Create branches and merge them", "Open a pull request on GitHub"],
+    "project": "Put one of your projects on GitHub with a clear README.",
+    "resume": "Managed project code with Git and GitHub, using branches and pull requests.",
+    "links": [["Pro Git book", "https://git-scm.com/book/en/v2"]]
+  },
+  "aws": {
+    "time": "3-4 weeks",
+    "steps": ["Learn what S3, EC2 and IAM do", "Store files in S3 and query them", "Set a billing alarm and clean up resources"],
+    "project": "Host a small dataset in S3 and analyse it from Python.",
+    "resume": "Stored and analysed data on AWS using S3 and Python.",
+    "links": [["AWS getting started", "https://aws.amazon.com/getting-started/"]]
+  },
+  "azure": {
+    "time": "3-4 weeks",
+    "steps": ["Learn the core services and resource groups", "Store data in Blob Storage or Azure SQL", "Work through the fundamentals learning path"],
+    "project": "Load a dataset into Azure SQL and build a report on it.",
+    "resume": "Built a reporting solution on Azure SQL.",
+    "links": [["Microsoft Learn: Azure", "https://learn.microsoft.com/training/azure/"]]
+  },
+  "docker": {
+    "time": "1 week",
+    "steps": ["Understand images and containers", "Write a Dockerfile for a small app", "Run it with a mounted folder and a port"],
+    "project": "Containerise one of your Python projects.",
+    "resume": "Containerised a Python application with Docker.",
+    "links": [["Docker get started", "https://docs.docker.com/get-started/"]]
+  },
+  "fastapi": {
+    "time": "1-2 weeks",
+    "steps": ["Create routes and read request data", "Validate input with Pydantic", "Write tests for your endpoints"],
+    "project": "Build a small API that serves results from a dataset.",
+    "resume": "Built and tested a REST API with FastAPI.",
+    "links": [["FastAPI tutorial", "https://fastapi.tiangolo.com/tutorial/"]]
+  },
+  "javascript": {
+    "time": "4-6 weeks",
+    "steps": ["Learn variables, functions, arrays and objects", "Change a web page from code", "Fetch data from an API"],
+    "project": "Build a page that fetches public data and shows it in a table.",
+    "resume": "Built an interactive web page in JavaScript that displays live API data.",
+    "links": [["MDN: Learn web development", "https://developer.mozilla.org/en-US/docs/Learn_web_development"]]
+  },
+  "react": {
+    "time": "3-4 weeks",
+    "steps": ["Learn components and props", "Manage state and events", "Fetch and display data"],
+    "project": "Build a small dashboard with filtering in React.",
+    "resume": "Built a filterable dashboard in React.",
+    "links": [["React: Learn", "https://react.dev/learn"]]
+  },
+  "airflow": {
+    "time": "1-2 weeks",
+    "steps": ["Understand DAGs, tasks and schedules", "Write a two-step pipeline", "Handle retries and failures"],
+    "project": "Schedule your ETL script as an Airflow DAG.",
+    "resume": "Orchestrated a daily data pipeline with Apache Airflow.",
+    "links": [["Airflow documentation", "https://airflow.apache.org/docs/"]]
+  },
+  "business analysis": {
+    "time": "2 weeks",
+    "steps": ["Learn to gather and write requirements", "Map a process before and after a change", "Write user stories with acceptance criteria"],
+    "project": "Pick an app you use and write requirements for one improvement.",
+    "resume": "Documented requirements and process maps for <project>.",
+    "links": []
+  },
+  "stakeholder management": {
+    "time": "Ongoing",
+    "steps": ["Identify who a project affects and what they need", "Share short, regular updates", "Practise explaining a finding without jargon"],
+    "project": "In your next team project, own the weekly update to the mentor or lead.",
+    "resume": "Coordinated with <number> stakeholders and presented weekly progress updates.",
+    "links": []
+  }
+}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% set nav = 'upskill' %}
+{% block title %}Upskill{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <div>
+    <p class="eyebrow">Your upskilling plan</p>
+    <h1>What to learn next</h1>
+    <p class="hero-sub">Skills these jobs ask for that are not in your profile, most useful first, with how to learn each one and what to change on your resume afterwards.</p>
+  </div>
+</section>
+
+<form method="get" action="/upskill" class="filters">
+  <label class="grow">Plan for a role
+    <input type="search" name="q" value="{{ q }}" placeholder="words in the job title, e.g. analyst">
+  </label>
+  <div class="filter-actions">
+    <button type="submit" class="btn">Apply</button>
+    <a class="reset" href="/upskill">Reset</a>
+  </div>
+</form>
+
+{% if plan %}
+<div class="plan">
+  {% for p in plan %}
+  <details class="panel step-card" {{ 'open' if loop.first }}>
+    <summary>
+      <span class="step">{{ loop.index }}</span>
+      <span class="plan-name">{{ p.skill }}</span>
+      <span class="chip">asked in {{ p.jobs }} job{{ '' if p.jobs == 1 else 's' }} ({{ p.share }}%)</span>
+      {% if p.unlocks %}<span class="skill role">+{{ p.unlocks }} strong match{{ '' if p.unlocks == 1 else 'es' }}</span>{% endif %}
+      <span class="chip"><span aria-hidden="true">⏱</span> {{ p.guide.time }}</span>
+    </summary>
+    <div class="plan-body">
+      <h3>1. Learn</h3>
+      <ol>{% for s in p.guide.steps %}<li>{{ s }}</li>{% endfor %}</ol>
+      {% if p.guide.links %}
+      <p class="links">Free resources:
+        {% for link in p.guide.links %}<a href="{{ link[1] }}" target="_blank" rel="noopener noreferrer">{{ link[0] }} ↗</a>{% endfor %}
+      </p>
+      {% endif %}
+      <h3>2. Prove it with a project</h3>
+      <p>{{ p.guide.project }}</p>
+      <h3>3. Update your resume</h3>
+      <blockquote>{{ p.guide.resume }}</blockquote>
+      <p class="muted">Add this only after you have done the work, and replace anything in &lt; &gt; with your real numbers.</p>
+      <form method="post" action="/profile/skills">
+        <input type="hidden" name="skill" value="{{ p.skill }}">
+        <input type="hidden" name="next" value="{{ here }}">
+        <button type="submit" class="btn secondary small">I've learned this, add it to my profile</button>
+      </form>
+    </div>
+  </details>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+  <div class="empty-icon" aria-hidden="true">🎓</div>
+  <p>No missing skills found for these jobs.</p>
+  {% if q %}<a class="btn" href="/upskill">Clear search</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

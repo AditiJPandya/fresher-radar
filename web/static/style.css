@@ -201,3 +201,18 @@ code { background: var(--lo-bg); padding: 0 5px; border-radius: 5px; }
   .bar-row { grid-template-columns: 110px 1fr 40px; }
 }
 .hero + .filters { margin-top: 14px; }
+
+/* upskill page */
+.plan { display: grid; gap: 12px; }
+.step-card summary { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; cursor: pointer; list-style: none; }
+.step-card summary::-webkit-details-marker { display: none; }
+.step-card summary::after { content: "▾"; margin-left: auto; color: var(--muted); }
+.step-card[open] summary::after { content: "▴"; }
+.plan-name { font-weight: 800; font-size: 1.05rem; text-transform: capitalize; }
+.plan-body { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 4px; }
+.plan-body h3 { font-size: .95rem; margin: 12px 0 4px; }
+.plan-body p, .plan-body ol { margin: 4px 0; }
+.plan-body .links a { margin-left: 10px; white-space: nowrap; }
+.plan-body blockquote { margin: 6px 0; padding: 10px 14px; background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: 8px; }
+.plan-body form { margin-top: 10px; }
+.how { font-size: .8rem; font-weight: 600; white-space: nowrap; }

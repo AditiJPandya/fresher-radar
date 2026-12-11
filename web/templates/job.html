@@ -54,6 +54,7 @@
           <input type="hidden" name="next" value="{{ here }}">
           <span class="skill miss">{{ m.skill }}</span>
           <span class="muted">{{ 'in the title' if m.in_title else ('mentioned ' ~ m.count ~ (' time' if m.count == 1 else ' times')) }}</span>
+          <a class="how" href="/upskill?skill={{ m.skill|urlencode }}">How to learn it →</a>
           <button type="submit" class="btn secondary small" title="Adds it to your profile as a familiar skill (weight 1)">I have this</button>
         </form>
         {% endfor %}
