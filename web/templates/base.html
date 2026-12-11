@@ -17,6 +17,7 @@
       </a>
       <nav aria-label="Main">
         <a href="/" class="{{ 'active' if nav == 'jobs' }}">Jobs</a>
+        <a href="/insights" class="{{ 'active' if nav == 'insights' }}">Insights</a>
         <a href="/profile" class="{{ 'active' if nav == 'profile' }}">My profile</a>
         <a href="/export.csv{{ '?' ~ query if query else '' }}" class="btn-ghost">Download CSV</a>
         <button type="button" id="theme-toggle" class="theme-btn" hidden aria-label="Switch color theme"></button>
@@ -25,7 +26,7 @@
   </header>
   {% if demo %}
   <div class="banner"><div class="wrap">
-    <strong>Demo mode.</strong> Sample jobs and a sample profile; nothing here is real and nothing is sent anywhere.
+    <strong>Demo mode.</strong> The jobs and the starting profile are made-up samples, not real openings.
     {% if multi_user %}Your profile and choices are private to this browser and are deleted after a week unused.{% endif %}
   </div></div>
   {% endif %}

@@ -29,7 +29,7 @@ from pydantic import ValidationError
 from pypdf.errors import PyPdfError
 
 from jsearch.profile import RESUME_TYPES, Profile, ProfileError, load_profile, resume_text
-from web import service, storage
+from web import insights, service, storage
 
 logger = logging.getLogger("jsearch.web")
 WEB_DIR = service.WEB_DIR
@@ -190,6 +190,42 @@ def create_app(cfg: dict, data_dir: Path, raw_path: Path, demo: bool = False, mu
                 "years": "" if pd.isna(years) else f"{years:g}+",
                 "posted": "" if pd.isna(posted) else str(pd.Timestamp(posted).date()),
                 "status": st.get(r["key"], "new"), "internship": bool(r.get("internship"))}
+
+    @app.get("/insights")
+    def insights_page(request: Request, city: str = "", q: str = "") -> Response:
+        """What the jobs for this experience level ask for. The profile's own city choice is ignored here so
+        cities can be compared; `city` and `q` (words in the title) narrow the jobs looked at."""
+        try:
+            profile = profile_of(request.state.paths)
+        except ProfileError:
+            profile = None
+        if profile is None:
+            return RedirectResponse("/profile", status_code=303)
+        raw = load_raw(raw_path, pd.Timestamp.now())
+        prefs = storage.load_prefs(request.state.paths.prefs).model_copy(update={"cities": []})
+        jobs = (service.build_jobs(raw, profile, prefs, cfg, settings, pd.Timestamp.now())
+                if raw is not None else pd.DataFrame())
+        if q.strip() and len(jobs):
+            jobs = jobs[jobs["title"].fillna("").str.lower().str.contains(q.strip().lower(), regex=False)]
+        everywhere = jobs  # the city table compares cities, so it is not narrowed to the chosen one
+        if city in settings.insight_cities and len(jobs):
+            spellings = settings.insight_cities[city]
+            jobs = jobs[jobs["location"].fillna("").str.lower()
+                        .map(lambda loc: any(s in loc for s in spellings)).astype(bool)]
+        matrix = insights.skill_matrix(jobs, vocab) if len(jobs) else pd.DataFrame()
+        top = insights.demand(matrix, profile, vocab, settings.insight_skills)
+        cities = {"cities": [], "rows": []}
+        if len(everywhere) and top:
+            cities = insights.by_city(everywhere, insights.skill_matrix(everywhere, vocab), settings.insight_cities,
+                                      [d["skill"] for d in top[:8]])
+        learn = insights.unlocks(jobs, matrix, profile, cfg, vocab, settings.strong_fit, 5) if len(jobs) else []
+        here = "/insights" + ("?" + urlencode({k: v for k, v in {"city": city, "q": q}.items() if v})
+                              if city or q else "")
+        return render(request, "insights.html", profile=profile, total=len(jobs),
+                      strong=int((jobs["fit"] >= settings.strong_fit).sum()) if len(jobs) else 0,
+                      demand=top, owned=sum(d["have"] for d in top), cities=cities, learn=learn,
+                      city_choices=list(settings.insight_cities), city=city, q=q, here=here,
+                      strong_fit=settings.strong_fit)
 
     @app.get("/job/{key}")
     def job_page(request: Request, key: str, back: str = "/") -> Response:

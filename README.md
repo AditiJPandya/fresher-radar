@@ -281,6 +281,9 @@ A browser view of the same jobs, with the profile edited in a form instead of YA
   learn"). Click it for the job page: the skills you have that the posting mentions, the ones it asks for that you
   don't (most mentioned first, and "in the title" first of all), and an "I have this" button that adds a skill to
   your profile as familiar (weight 1). Skills are recognised from `web/skills.json`, under any of their spellings.
+- **Insights:** the most requested skills across the jobs for your experience level (and which of them you have),
+  how demand differs by city, and "learn next": how many more jobs would become a strong match (`strong_fit`, 60)
+  if you added a skill, worked out by re-scoring with the same ranking. Filter by city or words in the title.
 - **Download CSV:** the current view, with its status. Cells that look like spreadsheet formulas are defused.
 - **Light and dark mode:** the button at the top right switches theme and remembers your choice in this browser.
   Until you choose, it follows your system setting.

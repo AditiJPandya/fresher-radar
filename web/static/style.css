@@ -169,3 +169,35 @@ code { background: var(--lo-bg); padding: 0 5px; border-radius: 5px; }
   .gap-grid { grid-template-columns: 1fr; }
   .job.detail { grid-template-columns: auto 1fr; }
 }
+
+/* insights page */
+.stats.three { grid-template-columns: repeat(3, 1fr); }
+.insight-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 14px; margin-bottom: 14px; align-items: start; }
+.legend { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; font-size: .8rem; color: var(--muted); }
+.key { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.key.miss { margin-left: 10px; }
+.key.have, .bar-fill.have { background: var(--hi); }
+.key.miss, .bar-fill.miss { background: var(--mid); }
+.bars { display: grid; gap: 8px; }
+.bar-row { display: grid; grid-template-columns: 150px 1fr 44px; gap: 10px; align-items: center; font-size: .88rem; }
+.bar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-track { background: var(--track); border-radius: 999px; height: 12px; overflow: hidden; }
+.bar-fill { display: block; height: 100%; border-radius: 999px; min-width: 4px; }
+.bar-value { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.learn-list { display: grid; gap: 10px; }
+.learn-row { display: flex; align-items: center; gap: 12px; }
+.learn-gain { min-width: 46px; text-align: center; font-weight: 800; color: var(--accent); background: var(--accent-soft); border-radius: 10px; padding: 6px 4px; }
+.learn-text { flex: 1; display: flex; flex-direction: column; line-height: 1.3; }
+.table-scroll { overflow-x: auto; }
+.heat { border-collapse: separate; border-spacing: 3px; width: 100%; font-size: .85rem; }
+.heat th { text-align: left; font-weight: 600; padding: 6px 8px; white-space: nowrap; }
+.heat thead th { vertical-align: bottom; }
+.heat thead th .muted { display: block; font-weight: 400; font-size: .75rem; }
+.heat td { text-align: center; padding: 8px; border-radius: 8px; font-variant-numeric: tabular-nums; background: color-mix(in srgb, var(--accent) calc(var(--heat) * .45%), var(--lo-bg)); }
+@media (max-width: 760px) {
+  .insight-grid { grid-template-columns: 1fr; }
+  .stats.three { grid-template-columns: 1fr; }
+  .bar-row { grid-template-columns: 110px 1fr 40px; }
+}
+.hero + .filters { margin-top: 14px; }

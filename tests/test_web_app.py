@@ -502,6 +502,6 @@ def test_dark_changes_the_main_colours():
 
 def test_every_colour_the_styles_use_is_defined(client):
     used = set(re.findall(r"var\((--[\w-]+)\)", CSS))
-    local = {"--p", "--c"}     # set on the fit ring itself, not theme colours
+    local = {"--p", "--c", "--heat"}     # set on the fit ring or a table cell, not theme colours
     defined = set(declarations(block_of(":root")))
     assert used - local <= defined, sorted(used - local - defined)

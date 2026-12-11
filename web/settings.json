@@ -7,5 +7,15 @@
   "default_skill_weight": 2,
   "description_chars": 1500,
   "visitor_ttl_days": 7,
-  "max_visitors": 500
+  "max_visitors": 500,
+  "strong_fit": 60,
+  "insight_skills": 12,
+  "insight_cities": {
+    "Mumbai": ["mumbai"],
+    "Pune": ["pune"],
+    "Bengaluru": ["bengaluru", "bangalore"],
+    "Hyderabad": ["hyderabad"],
+    "Delhi NCR": ["delhi", "gurgaon", "gurugram", "noida"],
+    "Chennai": ["chennai"]
+  }
 }

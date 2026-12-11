@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% set nav = 'insights' %}
+{% block title %}Insights{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <div>
+    <p class="eyebrow">Job market insights</p>
+    <h1>What employers are asking for</h1>
+    <p class="hero-sub">Based on {{ total }} job{{ '' if total == 1 else 's' }} suited to {{ '%g' % profile.experience_years }} years of experience.</p>
+  </div>
+</section>
+
+<form method="get" action="/insights" class="filters">
+  <label class="grow">Role
+    <input type="search" name="q" value="{{ q }}" placeholder="words in the job title, e.g. analyst">
+  </label>
+  <label>City
+    <select name="city">
+      <option value="">All cities</option>
+      {% for c in city_choices %}<option value="{{ c }}" {{ 'selected' if c == city }}>{{ c }}</option>{% endfor %}
+    </select>
+  </label>
+  <div class="filter-actions">
+    <button type="submit" class="btn">Apply</button>
+    <a class="reset" href="/insights">Reset</a>
+  </div>
+</form>
+
+{% if demand %}
+<section class="stats three" aria-label="Summary">
+  <div class="stat"><span class="stat-num">{{ total }}</span><span class="stat-label">jobs analysed</span></div>
+  <div class="stat"><span class="stat-num">{{ strong }}</span><span class="stat-label">strong matches (fit {{ strong_fit }}+)</span></div>
+  <div class="stat"><span class="stat-num">{{ owned }}/{{ demand|length }}</span><span class="stat-label">top skills you have</span></div>
+</section>
+
+<div class="insight-grid">
+  <section class="panel">
+    <h2>Most requested skills</h2>
+    <p class="legend"><span class="key have"></span> you have it <span class="key miss"></span> you don't</p>
+    <div class="bars">
+      {% for d in demand %}
+      <div class="bar-row">
+        <span class="bar-name">{{ d.skill }}</span>
+        <span class="bar-track" title="{{ d.jobs }} of {{ total }} jobs">
+          <span class="bar-fill {{ 'have' if d.have else 'miss' }}" style="width: {{ d.share }}%"></span>
+        </span>
+        <span class="bar-value">{{ d.share }}%<span class="sr-only"> of jobs, {{ 'you have it' if d.have else 'not in your profile' }}</span></span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Learn next</h2>
+    {% if learn %}
+      <p class="muted">How many more jobs would become a strong match if you had the skill.</p>
+      <div class="learn-list">
+        {% for u in learn %}
+        <form method="post" action="/profile/skills" class="learn-row">
+          <input type="hidden" name="skill" value="{{ u.skill }}">
+          <input type="hidden" name="next" value="{{ here }}">
+          <span class="learn-gain">+{{ u.unlocks }}</span>
+          <span class="learn-text"><strong>{{ u.skill }}</strong><span class="muted">asked for in {{ u.mentioned }} job{{ '' if u.mentioned == 1 else 's' }}</span></span>
+          <button type="submit" class="btn secondary small" title="Adds it to your profile as a familiar skill (weight 1)">I have this</button>
+        </form>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">No single new skill would turn more of these jobs into a strong match.</p>
+    {% endif %}
+  </section>
+</div>
+
+{% if cities.rows %}
+<section class="panel heat-panel">
+  <h2>Demand by city</h2>
+  <p class="muted">Share of each city's jobs asking for the skill. Darker means more in demand.</p>
+  <div class="table-scroll">
+    <table class="heat">
+      <thead>
+        <tr><th scope="col">Skill</th>{% for c in cities.cities %}<th scope="col">{{ c.name }}<span class="muted">{{ c.jobs }} job{{ '' if c.jobs == 1 else 's' }}</span></th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% for r in cities.rows %}
+        <tr><th scope="row">{{ r.skill }}</th>{% for s in r.shares %}<td style="--heat: {{ s }}">{{ s }}%</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% else %}
+<div class="empty">
+  <div class="empty-icon" aria-hidden="true">📊</div>
+  <p>No skills to chart for these jobs yet.</p>
+  {% if q or city %}<a class="btn" href="/insights">Clear filters</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

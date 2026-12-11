@@ -34,6 +34,9 @@ class Settings(BaseModel):
     description_chars: int = Field(gt=0)        # how much of a posting's text the job page shows
     visitor_ttl_days: int = Field(gt=0)         # multi-user: a visitor's folder (and cookie) lives this long unused
     max_visitors: int = Field(gt=0)             # multi-user: the least recently used folders beyond this are deleted
+    strong_fit: int = Field(default=60, ge=1, le=100)      # insights: a job at or above this fit is a strong match
+    insight_skills: int = Field(default=12, gt=0)          # insights: how many skills the demand chart lists
+    insight_cities: dict[str, list[str]] = {}              # insights: city shown -> spellings in a job's location
 
 
 class Preferences(BaseModel):
@@ -108,6 +111,8 @@ def make_profile(existing: Profile | None, name: str, experience_years: float, r
     """The profile for a saved form. Keeps an existing profile's summary and resume variants, and fills in
     each recognised skill's other spellings so jobs that write 'PowerBI' still match 'power bi'."""
     aliases = {s: vocab[s] for s in skills if vocab.get(s)}
+    if existing:  # spellings the person wrote themselves win over the vocabulary's
+        aliases.update({s: a for s, a in existing.aliases.items() if s in skills})
     base = existing.model_dump() if existing else {}
     return Profile(**{**base, "name": name.strip(), "experience_years": experience_years,
                       "target_roles": roles, "skills": skills, "aliases": aliases})
