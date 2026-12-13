@@ -19,6 +19,24 @@ resume, and emails you the best ones with links.
 It runs on your own machine; your resumes, profile, statuses and keys never leave it except for the optional LLM
 call to the provider you choose.
 
+## Web dashboard preview
+
+**Live demo: <https://fresher-radar-6as0.onrender.com>** (free hosting, so the first visit after a quiet spell can
+take up to a minute)
+
+Upload a resume, see jobs ranked by fit, find your skill gaps, and check yourself against any job description.
+Details and how to run it: [Web dashboard](#web-dashboard). Screenshots use made-up sample data.
+
+| Ranked jobs | Check any job against your resume |
+|---|---|
+| ![Ranked job list](docs/screenshots/dashboard.png) | ![Match score, missing skills and resume advice](docs/screenshots/check.png) |
+| **Job market insights** | **Upskilling plan** |
+| ![Skill demand and demand by city](docs/screenshots/insights.png) | ![What to learn next and how](docs/screenshots/upskill.png) |
+
+Dark mode:
+
+![Ranked job list in dark mode](docs/screenshots/dashboard-dark.png)
+
 ## Quick start (Windows)
 
 You need Python 3.11+ (tested on 3.14) and git.
@@ -288,6 +306,9 @@ A browser view of the same jobs, with the profile edited in a form instead of YA
   steps to learn it, a project to prove it, free resources and the resume line to add once you've done the work.
   The guides are in `web/learning.json`; a skill without one gets general advice. Job pages link each missing
   skill to its plan.
+- **Check a job:** paste any job description (and optionally attach a resume) for a match score, the skills you're
+  missing and what to change on the resume. The score is the share of the job's skill mentions you cover. Nothing
+  pasted or uploaded is saved.
 - **Download CSV:** the current view, with its status. Cells that look like spreadsheet formulas are defused.
 - **Light and dark mode:** the button at the top right switches theme and remembers your choice in this browser.
   Until you choose, it follows your system setting.

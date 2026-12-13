@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% set nav = 'check' %}
+{% block title %}Check a job{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <div>
+    <p class="eyebrow">Resume check</p>
+    <h1>How well do you match this job?</h1>
+    <p class="hero-sub">Paste any job description, from any website. You get a match score, the keywords you're missing and what to change on your resume.</p>
+  </div>
+</section>
+
+{% if error %}<div class="errors" role="alert"><p>{{ error }}</p></div>{% endif %}
+
+{% if result %}
+<section class="panel result" aria-live="polite">
+  {% if result.score is not none %}
+  <div class="result-head">
+    <div class="ring big {{ 'hi' if result.score >= 75 else 'mid' if result.score >= 50 else 'lo' }}" style="--p: {{ result.score }}"><span>{{ result.score }}%</span></div>
+    <div>
+      <h2>{{ 'Strong match' if result.score >= 75 else 'Partial match' if result.score >= 50 else 'Weak match' }}</h2>
+      <p class="muted">You cover {{ result.matched|length }} of the {{ result.matched|length + result.missing|length }} skills this job names{{ ', using your resume and profile' if used_resume else ', using your profile' }}.</p>
+    </div>
+  </div>
+  <div class="gap-grid">
+    <div>
+      <h3>You have</h3>
+      <div class="why">{% for s in result.matched %}<span class="skill have">✓ {{ s }}</span>{% else %}<span class="muted">None of them yet.</span>{% endfor %}</div>
+    </div>
+    <div>
+      <h3>Missing</h3>
+      <div class="why">{% for m in result.missing %}<a class="skill miss" href="/upskill?skill={{ m.skill|urlencode }}" title="How to learn it">{{ m.skill }} →</a>{% else %}<span class="muted">Nothing missing.</span>{% endfor %}</div>
+    </div>
+  </div>
+  {% else %}
+  <h2>No recognised skills in that text</h2>
+  <p class="muted">Paste the full job description, including the requirements section.</p>
+  {% endif %}
+  {% if result.tips %}
+  <h3>What to change on your resume</h3>
+  <ol class="tips">{% for t in result.tips %}<li>{{ t }}</li>{% endfor %}</ol>
+  {% endif %}
+</section>
+{% endif %}
+
+<form method="post" action="/check" enctype="multipart/form-data" class="profile">
+  <fieldset>
+    <legend><span class="step">1</span> The job description</legend>
+    <textarea name="description" rows="10" maxlength="{{ max_chars }}" required aria-label="Job description" placeholder="Paste the job description here">{{ description }}</textarea>
+  </fieldset>
+  <fieldset>
+    <legend><span class="step">2</span> Your resume <span class="optional">optional</span></legend>
+    <p class="muted">A PDF or Word file, for advice about the resume itself. It is read once and not stored. Without it, your profile is used.</p>
+    <input type="file" name="resume" accept=".pdf,.docx" aria-label="Resume file">
+  </fieldset>
+  <div class="form-actions"><button type="submit" class="btn big">Check my match</button></div>
+</form>
+{% endblock %}

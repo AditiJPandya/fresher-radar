@@ -29,13 +29,14 @@ from pydantic import ValidationError
 from pypdf.errors import PyPdfError
 
 from jsearch.profile import RESUME_TYPES, Profile, ProfileError, load_profile, resume_text
-from web import insights, service, storage, upskill
+from web import insights, matcher, service, storage, upskill
 
 logger = logging.getLogger("jsearch.web")
 WEB_DIR = service.WEB_DIR
 MAX_ROLES = 20
 MAX_NAME = 80
 MAX_YEARS = 60
+MAX_DESCRIPTION = 20000
 COOKIE = "visitor"
 VISITOR_ID = re.compile(r"^[A-Za-z0-9_-]{22}$")  # what secrets.token_urlsafe(16) makes; also keeps ids out of path tricks
 NO_VISITOR_PATHS = ("/static", "/healthz")
@@ -343,6 +344,23 @@ def create_app(cfg: dict, data_dir: Path, raw_path: Path, demo: bool = False, mu
                     skills: str = Form(""), include_internships: bool = Form(False)) -> Response:
         """Reads the uploaded resume and puts the skills it finds in the form for the user to review: nothing is saved."""
         form = read_form(name, experience_years, roles, cities, skills, include_internships)
+        text, problem = read_upload(resume)
+        if problem:
+            return render(request, "profile.html", status_code=422, errors=[problem], form=form, notice="")
+        found = service.extract_skills(text, vocab, settings.skill_cap)
+        try:
+            typed = service.parse_skills(skills, settings.default_skill_weight)
+        except ValueError:
+            typed = {}
+        merged = {**found, **typed}  # what the user typed wins over what was found
+        form["skills"] = service.skills_to_text(merged)
+        notice = (f"Found {len(found)} skills in your resume. Review them: delete wrong ones, set weights "
+                  f"(3 core, 2 solid, 1 familiar), then save." if found else
+                  "No known skills were found in the resume. Type yours in below.")
+        return render(request, "profile.html", errors=[], form=form, notice=notice)
+
+    def read_upload(resume: UploadFile | None) -> tuple[str, str]:
+        """(the resume's text, '') or ('', why it can't be used). The file is only ever in a temporary folder."""
         problem = ""
         text = ""
         suffix = Path(resume.filename or "").suffix.lower() if resume else ""
@@ -365,19 +383,40 @@ def create_app(cfg: dict, data_dir: Path, raw_path: Path, demo: bool = False, mu
                         problem = "That file could not be read. Is it a real, unprotected PDF or Word document?"
         if not problem and not text:
             problem = "No text found in the resume (a scanned image?). Type your skills in instead."
-        if problem:
-            return render(request, "profile.html", status_code=422, errors=[problem], form=form, notice="")
-        found = service.extract_skills(text, vocab, settings.skill_cap)
+        return ("", problem) if problem else (text, "")
+
+    # --- check a pasted job ---------------------------------------------------------------------------
+
+    def check_view(request: Request, description: str = "", result: dict | None = None, error: str = "",
+                   used_resume: bool = False, status_code: int = 200) -> Response:
+        return render(request, "check.html", status_code=status_code, description=description, result=result,
+                      error=error, used_resume=used_resume, max_chars=MAX_DESCRIPTION)
+
+    @app.get("/check")
+    def check_page(request: Request) -> Response:
+        return check_view(request)
+
+    @app.post("/check")
+    def check_job(request: Request, description: str = Form(""), resume: UploadFile | None = None) -> Response:
+        """Compares a pasted job description with the profile (and a resume, if one is attached). Saves nothing."""
         try:
-            typed = service.parse_skills(skills, settings.default_skill_weight)
-        except ValueError:
-            typed = {}
-        merged = {**found, **typed}  # what the user typed wins over what was found
-        form["skills"] = service.skills_to_text(merged)
-        notice = (f"Found {len(found)} skills in your resume. Review them: delete wrong ones, set weights "
-                  f"(3 core, 2 solid, 1 familiar), then save." if found else
-                  "No known skills were found in the resume. Type yours in below.")
-        return render(request, "profile.html", errors=[], form=form, notice=notice)
+            profile = profile_of(request.state.paths)
+        except ProfileError:
+            profile = None
+        if profile is None:
+            return RedirectResponse("/profile", status_code=303)
+        if not description.strip():
+            return check_view(request, error="Paste a job description first.", status_code=422)
+        if len(description) > MAX_DESCRIPTION:
+            return check_view(request, error=f"That is longer than {MAX_DESCRIPTION:,} characters. Paste just the "
+                                             f"job description.", status_code=422)
+        text = None
+        if resume is not None and resume.filename:
+            text, problem = read_upload(resume)
+            if problem:
+                return check_view(request, description, error=problem, status_code=422)
+        result = matcher.check(description, profile, vocab, cfg["filters"]["experience_context_chars"], text)
+        return check_view(request, description, result=result, used_resume=text is not None)
 
     @app.post("/profile")
     def save_profile(request: Request, name: str = Form(""), experience_years: str = Form(""),
