@@ -19,17 +19,6 @@ resume, and emails you the best ones with links.
 It runs on your own machine; your resumes, profile, statuses and keys never leave it except for the optional LLM
 call to the provider you choose.
 
-## What I added
-
-This project builds on fresher-radar by SupPainda ([MIT](LICENSE)), which provides the scraper, filters, ranking,
-LLM re-scoring and email. I added, using an AI coding assistant:
-
-- an experience limit from the profile
-- a web dashboard (resume upload, skill gap, private profiles)
-- job market insights
-- an upskilling plan
-- Render deployment for the demo
-
 ## Web dashboard preview
 
 **Live demo (sample data): <https://fresher-radar-6as0.onrender.com>** (free hosting, so the first visit after a quiet
